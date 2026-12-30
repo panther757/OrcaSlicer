@@ -2,7 +2,12 @@
 #define slic3r_FilamentMapDialog_hpp_
 
 #include "FilamentMapPanel.hpp"
+#include <string>
+#include "libslic3r/PrintConfig.hpp"
 #include <vector>
+#include <wx/string.h>
+#include <wx/event.h>
+#include <wx/panel.h>
 #include "CapsuleButton.hpp"
 #include "Widgets/CheckBox.hpp"
 
@@ -15,6 +20,7 @@ namespace GUI {
 class DragDropPanel;
 class Plater;
 class PartPlate;
+class SmartFilamentPanel;
 
 /**
  * @brief Try to pop up the filament map dialog before slicing.
@@ -42,17 +48,33 @@ public:
         const std::vector<std::string>& filament_color,
         const std::vector<std::string>& filament_type,
         const std::vector<int> &filament_map,
+        const std::vector<int> &filament_volume_map,
         const std::vector<int> &filaments,
         const FilamentMapMode mode,
         bool machine_synced,
         bool show_default=true,
-        bool with_checkbox = false
+        bool with_checkbox = false,
+        const std::vector<int> &filament_nozzle_map = {},
+        // The filaments of each plate the map is for, when it is for several.
+        const std::vector<std::vector<int>> &plate_filaments = {}
     );
 
     FilamentMapMode get_mode();
     std::vector<int> get_filament_maps() const {
         if (m_page_type == PageType::ptManual)
             return m_filament_map;
+        return {};
+    }
+
+    std::vector<int> get_filament_volume_maps() const {
+        if (m_page_type == PageType::ptManual)
+            return m_filament_volume_map;
+        return {};
+    }
+
+    std::vector<int> get_filament_nozzle_maps() const {
+        if (m_page_type == PageType::ptManual)
+            return m_filament_nozzle_map;
         return {};
     }
 
@@ -65,9 +87,12 @@ private:
     void on_checkbox(wxCommandEvent &event);
 
     void update_panel_status(PageType page);
+    wxPanel *manual_page() const { return m_rack_map_panel ? static_cast<wxPanel *>(m_rack_map_panel) : m_manual_map_panel; }
 
  private:
-    FilamentMapManualPanel* m_manual_map_panel;
+    // One of the two is built for the Custom page: the rack panel on a one-tool hotend rack, the manual panel otherwise.
+    FilamentMapManualPanel* m_manual_map_panel{nullptr};
+    FilamentMapRackPanel* m_rack_map_panel{nullptr};
     FilamentMapAutoPanel* m_auto_map_panel;
     FilamentMapDefaultPanel* m_default_map_panel;
 
@@ -78,11 +103,16 @@ private:
     Button* m_ok_btn;
     Button* m_cancel_btn;
     CheckBox* m_checkbox;
+    SmartFilamentPanel* m_smart_filament{nullptr};
+
+    bool m_fila_switch_ready{false};
 
     PageType m_page_type;
 
 private:
     std::vector<int> m_filament_map;
+    std::vector<int> m_filament_volume_map;
+    std::vector<int> m_filament_nozzle_map;
     std::vector<std::string> m_filament_color;
     std::vector<std::string> m_filament_type;
 };

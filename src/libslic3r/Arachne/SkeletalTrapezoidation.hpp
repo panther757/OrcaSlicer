@@ -11,7 +11,6 @@
 #include <list>
 #include <vector>
 
-#include "utils/HalfEdgeGraph.hpp"
 #include "utils/PolygonsSegmentIndex.hpp"
 #include "utils/ExtrusionJunction.hpp"
 #include "utils/ExtrusionLine.hpp"
@@ -69,6 +68,7 @@ class SkeletalTrapezoidation
     coord_t transition_filter_dist; //!< Filter transition mids (i.e. anchors) closer together than this
     coord_t allowed_filter_deviation; //!< The allowed line width deviation induced by filtering
     coord_t beading_propagation_transition_dist; //!< When there are different beadings propagated from below and from above, use this transitioning distance
+    bool sharp_corners; //!< Whether lines turn at a point round sharp inner corners
     //!< Filter areas marked as 'central' smaller than this
     inline coord_t central_filter_dist() { return scaled<coord_t>(0.02); }
     //!< Generic arithmatic inaccuracy. Only used to determine whether a transition really needs to insert an extra edge.
@@ -104,6 +104,8 @@ public:
      * \param beading_propagation_transition_dist When there are different
      * beadings propagated from below and from above, use this transitioning
      * distance.
+     * \param sharp_corners Whether lines turn at a point round sharp inner
+     * corners.
      */
     SkeletalTrapezoidation(const Polygons& polys,
                            const BeadingStrategy& beading_strategy,
@@ -111,7 +113,8 @@ public:
     , coord_t discretization_step_size
     , coord_t transition_filter_dist
     , coord_t allowed_filter_deviation
-    , coord_t beading_propagation_transition_dist);
+    , coord_t beading_propagation_transition_dist
+    , bool sharp_corners = false);
 
     /*!
      * A skeletal graph through the polygons that we need to fill with beads.
@@ -165,6 +168,16 @@ protected:
      * We therefore collapse edges and their whole cells afterwards.
      */
     void constructFromPolygons(const Polygons& polys);
+
+    struct Source; //!< The side or point of the outline that a Voronoi cell belongs to
+    Source makeSource(const VD::cell_type &cell, const std::vector<Segment> &segments, edge_t *first_edge) const;
+
+    /*!
+     * Move the nodes round sharp inner corners to where they are as far from
+     * the sides of the corner, extended past it, as from the rest of the
+     * outline, so that lines turn at a point. See docs/HLSD/arachne-sharp-inner-corners.md.
+     */
+    void sharpenInnerCorners(std::vector<Source> &sources);
 
     /*!
      * mapping each voronoi VD edge to the corresponding halfedge HE edge
@@ -488,7 +501,7 @@ protected:
      * beads.
      * \return The beading at the interpolated location.
      */
-    Beading interpolate(const Beading& left, double ratio_left_to_whole, const Beading& right, coord_t switching_radius) const;
+    static Beading interpolate(const Beading& left, double ratio_left_to_whole, const Beading& right, coord_t switching_radius);
 
     /*!
      * Subroutine of \ref interpolate(const Beading&, Ratio, const Beading&, coord_t)
@@ -501,7 +514,7 @@ protected:
      * \param right One of the beadings to interpolate between.
      * \return The beading at the interpolated location.
      */
-    Beading interpolate(const Beading& left, double ratio_left_to_whole, const Beading& right) const;
+    static Beading interpolate(const Beading& left, double ratio_left_to_whole, const Beading& right);
 
     /*!
      * Get the beading at a certain node of the skeletal graph, or create one if

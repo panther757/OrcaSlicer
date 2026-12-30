@@ -6,6 +6,16 @@
 #include "Widgets/ComboBox.hpp"
 #include "Widgets/SwitchButton.hpp"
 #include "DeviceManager.hpp"
+#include <vector>
+#include "libslic3r/calib.hpp"
+#include <wx/event.h>
+#include <wx/timer.h>
+#include <wx/panel.h>
+#include "slic3r/GUI/DeviceErrorDialog.hpp"
+#include <string>
+#include "slic3r/GUI/Widgets/TextInput.hpp"
+#include <wx/arrstr.h>
+#include <map>
 
 namespace Slic3r {
 namespace GUI {
@@ -24,9 +34,11 @@ public:
     void update(MachineObject* obj);
 protected:
     void sync_history_data();
+    void fit_to_table();
     void enbale_action_buttons(bool enable);
     float get_nozzle_value();
     int get_extruder_id();
+    bool support_nozzle_id_column();
 
     void on_click_new_button(wxCommandEvent &event);
 
@@ -76,10 +88,12 @@ public:
 protected:
     virtual void on_ok(wxCommandEvent &event);
     virtual void on_cancel(wxCommandEvent &event);
+    void on_select_nozzle_pos(wxCommandEvent &event);
 
 
     wxArrayString get_all_filaments(const MachineObject *obj);
     int get_extruder_id(int extruder_index);  // extruder_index 0 : left, 1 : right
+    int get_nozzle_combo_id_code() const;      // rack hotend position code, -1 if none
 
 protected:
     PACalibResult m_new_result;
@@ -93,6 +107,7 @@ protected:
     ComboBox *m_comboBox_filament;
     ComboBox *m_comboBox_extruder;
     ComboBox *m_comboBox_nozzle_type;
+    ComboBox *m_comboBox_nozzle_id{nullptr};
 
     struct FilamentInfos
     {

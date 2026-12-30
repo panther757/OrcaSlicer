@@ -1,8 +1,10 @@
 {
 	"type": "filament",
 	"name": "Artillery PVA @Artillery M1 Pro 0.4 nozzle",
-	"inherits": "Artillery Generic PLA",
+	"inherits": "Generic PLA @Artillery",
 	"from": "system",
+	"setting_id": "r2q4QIlfTUCIz43f",
+	"filament_id": "OFkx5MEe",
 	"instantiation": "true",
 	"chamber_temperature": [
 		"50"
@@ -51,6 +53,12 @@
 	],
 	"slow_down_layer_time": [
 		"7"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
 	],
 	"compatible_printers": [
 		"Artillery M1 Pro 0.4 nozzle"

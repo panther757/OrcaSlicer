@@ -3,7 +3,7 @@
 	"name": "Elegoo Centauri Carbon 2 0.4 nozzle",
 	"inherits": "fdm_elegoo_3dp_001_common",
 	"from": "system",
-	"setting_id": "ECC204",
+	"setting_id": "hjSig28o75Oxgd7J",
 	"instantiation": "true",
 	"nozzle_diameter": [
 		"0.4"
@@ -60,6 +60,8 @@
 	"gcode_flavor": "klipper",
 	"machine_pause_gcode": "M600",
 	"support_multi_filament": "1",
+	"support_multi_bed_types": "1",
+	"default_bed_type": "Textured PEI Plate",
 	"support_wan_network": "1",
 	"bed_mesh_max": "243,245",
 	"bed_mesh_min": "10,10",
